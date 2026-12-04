@@ -38,6 +38,7 @@ async def main() -> None:
         loop.add_signal_handler(sig, monitor.stop)
 
     try:
+        # Запускаем оркестратор: регрессия, детекция, дедупликация, персистентность.
         await monitor.run()
     except asyncio.CancelledError:
         pass

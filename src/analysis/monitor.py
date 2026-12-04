@@ -56,24 +56,26 @@ class PriceMonitor:
         self._btc_symbol_id: int | None = None
 
     async def _setup_database(self) -> None:
+        """Устанавливаем настройки базы данных."""
+        # Есть Настройки из конфигурации
         if not self._settings.enable_database:
             return
-        try:
-            self._db = DatabaseManager(self._settings.database_url)
-            await self._db.connect()
-            self._symbol_repo = SymbolRepository(self._db)
-            self._alert_repo = AlertRepository(self._db)
-            self._beta_repo = BetaRepository(self._db)
-            self._eth_symbol_id = await self._symbol_repo.get_or_create(
-                self._settings.eth_symbol
-            )
-            self._btc_symbol_id = await self._symbol_repo.get_or_create(
-                self._settings.btc_symbol
-            )
-            logger.info("Database connected")
-        except Exception as exc:
-            logger.warning("DB unavailable, continuing without: %s", exc)
-            self._db = None
+        # try:
+        #     self._db = DatabaseManager(self._settings.database_url)
+        #     await self._db.connect()
+        #     self._symbol_repo = SymbolRepository(self._db)
+        #     self._alert_repo = AlertRepository(self._db)
+        #     self._beta_repo = BetaRepository(self._db)
+        #     self._eth_symbol_id = await self._symbol_repo.get_or_create(
+        #         self._settings.eth_symbol
+        #     )
+        #     self._btc_symbol_id = await self._symbol_repo.get_or_create(
+        #         self._settings.btc_symbol
+        #     )
+        #     logger.info("Database connected")
+        # except Exception as exc:
+        #     logger.warning("DB unavailable, continuing without: %s", exc)
+        #     self._db = None
 
     async def _on_price_update(self, update: PriceUpdate) -> None:
         if update.symbol == self._settings.eth_symbol:
@@ -172,11 +174,11 @@ class PriceMonitor:
 
     async def run(self) -> None:
         await self._setup_database()
-        try:
-            await self._stream.start()
-        finally:
-            if self._db:
-                await self._db.disconnect()
+        # try:
+        #     await self._stream.start()
+        # finally:
+        #     if self._db:
+        #         await self._db.disconnect()
 
     def stop(self) -> None:
         self._stream.stop()
