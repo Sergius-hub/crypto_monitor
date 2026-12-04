@@ -22,25 +22,26 @@ class PriceMonitor:
     def __init__(self, settings: Settings):
         self._settings = settings
 
-        self._regression = IncrementalRegression(
-            window_size=settings.regression_window_points
-        )
-        self._detector = IndependentMovementDetector(
-            window_minutes=settings.detection_window_minutes,
-            alert_threshold_percent=settings.alert_threshold_percent,
-        )
-        self._threshold_calc = AdaptiveThreshold(
-            min_threshold_percent=settings.alert_threshold_percent,
-            sigma_multiplier=settings.adaptive_threshold_sigma,
-        )
-
-        self._last_eth: float | None = None
-        self._last_btc: float | None = None
-        self._prev_minute_eth: float | None = None
-        self._prev_minute_btc: float | None = None
-        self._last_regression_ts: float = 0.0
-        self._last_beta_update_ts: float = 0.0
-        self._last_alert_ts: float = 0.0
+        # self._regression = IncrementalRegression(
+        #     window_size=settings.regression_window_points
+        # )
+        #
+        # self._detector = IndependentMovementDetector(
+        #     window_minutes=settings.detection_window_minutes,
+        #     alert_threshold_percent=settings.alert_threshold_percent,
+        # )
+        # self._threshold_calc = AdaptiveThreshold(
+        #     min_threshold_percent=settings.alert_threshold_percent,
+        #     sigma_multiplier=settings.adaptive_threshold_sigma,
+        # )
+        #
+        # self._last_eth: float | None = None
+        # self._last_btc: float | None = None
+        # self._prev_minute_eth: float | None = None
+        # self._prev_minute_btc: float | None = None
+        # self._last_regression_ts: float = 0.0
+        # self._last_beta_update_ts: float = 0.0
+        # self._last_alert_ts: float = 0.0
 
         self._stream = BinancePriceStream(
             symbols=[settings.eth_symbol, settings.btc_symbol],
@@ -48,12 +49,12 @@ class PriceMonitor:
             on_price=self._on_price_update,
         )
 
-        self._db: DatabaseManager | None = None
-        self._alert_repo: AlertRepository | None = None
-        self._beta_repo: BetaRepository | None = None
-        self._symbol_repo: SymbolRepository | None = None
-        self._eth_symbol_id: int | None = None
-        self._btc_symbol_id: int | None = None
+        # self._db: DatabaseManager | None = None
+        # self._alert_repo: AlertRepository | None = None
+        # self._beta_repo: BetaRepository | None = None
+        # self._symbol_repo: SymbolRepository | None = None
+        # self._eth_symbol_id: int | None = None
+        # self._btc_symbol_id: int | None = None
 
     async def _setup_database(self) -> None:
         """Устанавливаем настройки базы данных."""

@@ -9,7 +9,7 @@ from src.data.stream import PriceUpdate
 from src.utils.logger import setup_logging
 
 from src.analysis.monitor import BinancePriceStream
-
+logger = logging.getLogger(__name__)
 
 async def on_price_update(self, update: PriceUpdate) -> None:
     if update.symbol == self._settings.eth_symbol:
@@ -32,18 +32,18 @@ async def main() -> None:
     monitor = PriceMonitor(settings)
 
     # Возвращает текущий запущенный цикл событий (event loop), внутри async функции
-    loop = asyncio.get_running_loop()
+    # loop = asyncio.get_running_loop()
     # Регистрируем два сигнала 'CTRL+C' и kill <pid>, связывем их с monitor.stop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, monitor.stop)
+    # for sig in (signal.SIGINT, signal.SIGTERM):
+    #     loop.add_signal_handler(sig, monitor.stop)
 
-    try:
+    # try:
         # Запускаем оркестратор: регрессия, детекция, дедупликация, персистентность.
-        await monitor.run()
-    except asyncio.CancelledError:
-        pass
-    finally:
-        logging.info("Monitor stopped.")
+        # await monitor.run()
+    # except asyncio.CancelledError:
+    #     pass
+    # finally:
+    #     logging.info("Monitor stopped.")
 
 
 if __name__ == "__main__":

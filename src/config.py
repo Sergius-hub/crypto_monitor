@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     alert_cooldown_seconds: int = Field(default=300, ge=0)
 
     database_url: str = (
-        "postgresql+asyncpg://postgres:postgres@localhost:5432/eth_monitor"
+        "postgresql+asyncpg://postgres:postgres@localhost:5432/crypto_monitor_db"
     )
     enable_database: bool = False
 
