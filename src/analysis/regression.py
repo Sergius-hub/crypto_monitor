@@ -1,0 +1,71 @@
+"""Инкрементальная линейная регрессия для β."""
+from collections import deque
+from dataclasses import dataclass
+
+
+@dataclass
+class RegressionResult:
+    alpha: float
+    beta: float
+    r_squared: float
+    n_samples: int
+    is_valid: bool
+
+
+class IncrementalRegression:
+    """O(1) обновление через инкрементальные суммы."""
+
+    def __init__(self, window_size: int):
+        self._window_size = window_size
+        self._window: deque[tuple[float, float]] = deque(maxlen=window_size)
+        self._sum_x = 0.0
+        self._sum_y = 0.0
+        self._sum_xy = 0.0
+        self._sum_x2 = 0.0
+        self._sum_y2 = 0.0
+
+    def add(self, x: float, y: float) -> None:
+        if len(self._window) == self._window.maxlen:
+            old_x, old_y = self._window[0]
+            self._sum_x -= old_x
+            self._sum_y -= old_y
+            self._sum_xy -= old_x * old_y
+            self._sum_x2 -= old_x * old_x
+            self._sum_y2 -= old_y * old_y
+        self._window.append((x, y))
+        self._sum_x += x
+        self._sum_y += y
+        self._sum_xy += x * y
+        self._sum_x2 += x * x
+        self._sum_y2 += y * y
+
+    def fit(self, min_samples: int = 100) -> RegressionResult:
+        n = len(self._window)
+        if n < min_samples:
+            return RegressionResult(0.0, 1.0, 0.0, n, False)
+
+        denom = n * self._sum_x2 - self._sum_x ** 2
+        if abs(denom) < 1e-12:
+            return RegressionResult(0.0, 1.0, 0.0, n, False)
+
+        beta = (n * self._sum_xy - self._sum_x * self._sum_y) / denom
+        alpha = (self._sum_y - beta * self._sum_x) / n
+
+        var_x = self._sum_x2 / n - (self._sum_x / n) ** 2
+        var_y = self._sum_y2 / n - (self._sum_y / n) ** 2
+        if var_x < 1e-12 or var_y < 1e-12:
+            r_squared = 0.0
+        else:
+            cov = self._sum_xy / n - (self._sum_x / n) * (self._sum_y / n)
+            r_squared = cov ** 2 / (var_x * var_y)
+
+        return RegressionResult(alpha, beta, r_squared, n, True)
+
+    @property
+    def count(self) -> int:
+        return len(self._window)
+
+    def clear(self) -> None:
+        self._window.clear()
+        self._sum_x = self._sum_y = 0.0
+        self._sum_xy = self._sum_x2 = self._sum_y2 = 0.0
