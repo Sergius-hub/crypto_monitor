@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    binance_ws_url: str = "wss://fstream.binance.com/ws"
+    binance_ws_url: str = "wss://fstream.binance.com/market/ws"
     eth_symbol: str = "ethusdt"
     btc_symbol: str = "btcusdt"
 

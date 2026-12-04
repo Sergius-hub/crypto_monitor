@@ -34,6 +34,7 @@ class BinancePriceStream:
         self._reconnect_delay = 1.0
 
     def _get_stream_url(self) -> str:
+        """Возвращает строку stream"""
         streams = [f"{s}@markPrice@1s" for s in self._symbols]
         return f"{self._ws_url}/" + "/".join(streams)
 
