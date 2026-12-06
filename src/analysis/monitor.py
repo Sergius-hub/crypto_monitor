@@ -37,8 +37,8 @@ class PriceMonitor:
         #     sigma_multiplier=settings.adaptive_threshold_sigma,
         # )
         #
-        # self._last_eth: float | None = None
-        # self._last_btc: float | None = None
+        self._last_eth: float | None = None
+        self._last_btc: float | None = None
         # self._prev_minute_eth: float | None = None
         # self._prev_minute_btc: float | None = None
         # self._last_regression_ts: float = 0.0
@@ -95,7 +95,9 @@ class PriceMonitor:
         if self._last_eth is None or self._last_btc is None:
             return
 
-        logger.info("# 8 Обновление цен завершено.")
+        # logger.info("# 8 Обновление цен завершено.")
+        logger.info(f"Symbol: %s, price: %.2f", update.symbol.upper(), update.price)
+
 
         # ts = update.timestamp.timestamp()
         # self._detector.add_snapshot(

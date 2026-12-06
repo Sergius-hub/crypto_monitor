@@ -1,5 +1,6 @@
 """WebSocket клиент Binance Futures."""
 import asyncio
+import decimal
 import json
 import logging
 from dataclasses import dataclass
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 class PriceUpdate:
     """Хранит: символ, цену, на момент времени."""
     symbol: str
-    price: float
+    price: decimal.Decimal
     timestamp: datetime
 
 
@@ -88,15 +89,12 @@ class BinancePriceStream:
         ) as ws:
             logger.info("✓ Connected to Binance Futures")
 
-            # Динамическая подписка
-            # await ws.send( json.dumps( self._subscribe_payload() ) )
-
             async for message in ws:
                 if not self._running:
                     break
                 logger.debug( "Raw frame: %s", message[:200] )
                 try:
-                    data = json.loads(message)                    
+                    data = json.loads(message)
                     await self._handle_message(data)
                 except json.JSONDecodeError:
                     logger.warning("Invalid JSON: %s", str(message)[:100])
@@ -108,7 +106,7 @@ class BinancePriceStream:
             return
         if item.get("e") != "markPriceUpdate":
             return
-        # Создаем целый объект типа PriceUpdate
+        # Создаем объект типа PriceUpdate
         update = PriceUpdate(
             symbol=item["s"].lower(),
             price=float(item["p"]),
@@ -119,6 +117,4 @@ class BinancePriceStream:
             await self._on_price(update)
 
     def stop(self) -> None:
-        # Динамическая отподписка
-        # await ws.send( json.dumps( self._subscribe_payload() ) )
         self._running = False
