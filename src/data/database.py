@@ -12,6 +12,7 @@ from src.data.models import Base, Symbol, BetaEstimate, Alert
 
 
 class DatabaseManager:
+    """Коннектор к Базе данных через SQLAlchemy."""
     def __init__(self, database_url: str):
         self._engine: AsyncEngine | None = None
         self._session_factory: async_sessionmaker | None = None
