@@ -47,19 +47,25 @@ class IncrementalRegression:
         self._sum_y2 += y * y
 
     def fit(self, min_samples: int = 100) -> RegressionResult:
+        """Вычисляем регрессию по методу Наименьших квадратов."""
         n = len(self._window)
         if n < min_samples:
+            # Если размер меньше min_samples (1000), то возвращаем регресcию с β = 1.0
             return RegressionResult(0.0, 1.0, 0.0, n, False)
 
+        # Знаменатель формулы β
         denom = n * self._sum_x2 - self._sum_x ** 2
         if abs(denom) < 1e-12:
+            # Защита от деления на 0
             return RegressionResult(0.0, 1.0, 0.0, n, False)
-
+        # Расчет
         beta = (n * self._sum_xy - self._sum_x * self._sum_y) / denom
         alpha = (self._sum_y - beta * self._sum_x) / n
 
+        # Вычисляем генеральную дисперсию
         var_x = self._sum_x2 / n - (self._sum_x / n) ** 2
         var_y = self._sum_y2 / n - (self._sum_y / n) ** 2
+
         if var_x < 1e-12 or var_y < 1e-12:
             r_squared = 0.0
         else:

@@ -1,4 +1,4 @@
-"""Детектор собственных движений — O(log n) через бинарный поиск."""
+
 import math
 from bisect import bisect_right
 from collections import deque
@@ -17,6 +17,7 @@ class PriceSnapshot:
 
 @dataclass
 class DetectionResult:
+    """Детектор собственных движений — O(log n) через бинарный поиск."""
     timestamp: datetime
     eth_price: float
     btc_price: float

@@ -95,9 +95,7 @@ class PriceMonitor:
         if self._last_eth is None or self._last_btc is None:
             return
 
-        # logger.info("# 8 Обновление цен завершено.")
         logger.info(f"Symbol: %s, price: %.2f", update.symbol.upper(), update.price)
-
 
         # ts = update.timestamp.timestamp()
         # self._detector.add_snapshot(
