@@ -66,10 +66,14 @@ class IncrementalRegression:
         var_x = self._sum_x2 / n - (self._sum_x / n) ** 2
         var_y = self._sum_y2 / n - (self._sum_y / n) ** 2
 
+        # для типа float 0.000000000001 == 0.00
         if var_x < 1e-12 or var_y < 1e-12:
             r_squared = 0.0
         else:
+            # cov > 0 движутся в одном направлении, cov < 0 расходятся
             cov = self._sum_xy / n - (self._sum_x / n) * (self._sum_y / n)
+            # квадрат корреляции Пирсона, отношение показывает, какая доля совместного движения объясняется линейной связью
+            # определяет силу связи
             r_squared = cov ** 2 / (var_x * var_y)
 
         return RegressionResult(alpha, beta, r_squared, n, True)
