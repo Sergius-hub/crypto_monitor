@@ -13,8 +13,11 @@ class RegressionResult:
 
 
 class IncrementalRegression:
-    """O(1) обновление через инкрементальные суммы."""
-
+    """ O(1) обновление через инкрементальные суммы.
+    Модель: y = α + β·x + ε, где x = r_btc, y = r_eth
+    β = (n·Σxy − Σx·Σy) / (n·Σx² − (Σx)²)
+    α = (Σy − β·Σx) / n
+    """
     def __init__(self, window_size: int):
         self._window_size = window_size
         self._window: deque[tuple[float, float]] = deque(maxlen=window_size)
@@ -25,13 +28,17 @@ class IncrementalRegression:
         self._sum_y2 = 0.0
 
     def add(self, x: float, y: float) -> None:
+        """Добавляет новое значение в self._window (двусторонняя очередь)."""
         if len(self._window) == self._window.maxlen:
-            old_x, old_y = self._window[0]
-            self._sum_x -= old_x
-            self._sum_y -= old_y
-            self._sum_xy -= old_x * old_y
-            self._sum_x2 -= old_x * old_x
-            self._sum_y2 -= old_y * old_y
+            # Если окно заполнено вытесняем слева одно значение
+            old_x, old_y = self._window.popleft()
+            # Поддерживаем суммы для быстрого вычисления регрессии
+            self._sum_x -= old_x            # Σx - сумма X
+            self._sum_y -= old_y            # Σy - сумма Y
+            self._sum_xy -= old_x * old_y   # Σxy - сумма произведений XY
+            self._sum_x2 -= old_x * old_x   # Σx² - сумма квадратов X
+            self._sum_y2 -= old_y * old_y   # Σy² - сумма квадратов Y
+        # Добавляем новое значение справа и поддерживаем суммы актуальными
         self._window.append((x, y))
         self._sum_x += x
         self._sum_y += y

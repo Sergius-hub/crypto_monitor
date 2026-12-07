@@ -1,6 +1,5 @@
 """WebSocket клиент Binance Futures."""
 import asyncio
-import decimal
 import json
 import logging
 from dataclasses import dataclass
@@ -16,7 +15,7 @@ logger = logging.getLogger(__name__)
 class PriceUpdate:
     """Хранит: символ, цену, на момент времени."""
     symbol: str
-    price: decimal.Decimal
+    price: float
     timestamp: datetime
 
 
