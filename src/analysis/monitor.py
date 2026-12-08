@@ -94,12 +94,14 @@ class PriceMonitor:
         if self._last_eth is None or self._last_btc is None:
             return
 
-        logger.info(f"Symbol: %s, price: %.2f", update.symbol.upper(), update.price)
-
-        # ts = update.timestamp.timestamp()
-        # self._detector.add_snapshot(
-        #     update.timestamp, self._last_eth, self._last_btc
-        # )
+        # Читаем временную метку, записанную в stream
+        ts = update.timestamp.timestamp()
+        self._detector.add_snapshot(
+            update.timestamp,
+            self._last_eth,
+            self._last_btc
+        )
+        logger.info(f"Symbol: %s, price: %.2f, ts: %s, update.timestamp: %s", update.symbol.upper(), update.price, ts, update.timestamp)
         #
         # # Минутный такт: лог-доходности → регрессия; наблюдение → адаптивный порог
         # if ts - self._last_regression_ts >= _REGRESSION_TICK_SECONDS:

@@ -1,10 +1,10 @@
-
+import logging
 import math
 from bisect import bisect_right
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-
+logger = logging.getLogger(__name__)
 
 @dataclass
 class PriceSnapshot:
@@ -74,8 +74,15 @@ class IndependentMovementDetector:
         self._adaptive_threshold = max(threshold, self._base_threshold)
 
     def add_snapshot(
-        self, timestamp: datetime, eth_price: float, btc_price: float
+            self,
+            timestamp: datetime,
+            eth_price: float,
+            btc_price: float
     ) -> None:
+        """Добавляем цены в очередь и штамп времени"""
+        if eth_price <= 0 or btc_price <= 0:
+            logger.warning("Invalid price: eth=%s, btc=%s", eth_price, btc_price)
+            return
         self._snapshots.append(PriceSnapshot(
             timestamp=timestamp,
             eth_price=eth_price,
