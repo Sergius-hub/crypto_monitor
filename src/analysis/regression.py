@@ -40,11 +40,11 @@ class IncrementalRegression:
             self._sum_y2 -= old_y * old_y   # Σy² - сумма квадратов Y
         # Добавляем новое значение справа и поддерживаем суммы актуальными
         self._window.append((x, y))
-        self._sum_x += x
-        self._sum_y += y
-        self._sum_xy += x * y
-        self._sum_x2 += x * x
-        self._sum_y2 += y * y
+        self._sum_x += x                    # Σx - сумма X
+        self._sum_y += y                    # Σy - сумма Y
+        self._sum_xy += x * y               # Σxy - сумма произведений XY
+        self._sum_x2 += x * x               # Σx² - сумма квадратов X
+        self._sum_y2 += y * y               # Σy² - сумма квадратов Y
 
     def fit(self, min_samples: int = 100) -> RegressionResult:
         """Вычисляем регрессию по методу Наименьших квадратов."""
@@ -72,10 +72,11 @@ class IncrementalRegression:
         else:
             # cov > 0 движутся в одном направлении, cov < 0 расходятся
             cov = self._sum_xy / n - (self._sum_x / n) * (self._sum_y / n)
-            # квадрат корреляции Пирсона, отношение показывает, какая доля совместного движения объясняется линейной связью
-            # определяет силу связи
+            # Квадрат корреляции Пирсона, отношение показывает, какая доля совместного движения объясняется линейной связью.
+            # Устанавливает силу связи
             r_squared = cov ** 2 / (var_x * var_y)
 
+        # Возвращаем полученный результат
         return RegressionResult(alpha, beta, r_squared, n, True)
 
     @property

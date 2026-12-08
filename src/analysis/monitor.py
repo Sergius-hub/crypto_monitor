@@ -20,23 +20,22 @@ logger = logging.getLogger(__name__)
 
 class PriceMonitor:
 
-    def __init__(self, settings: Settings):
-
+    def __init__(
+            self,
+            settings: Settings,
+            regression: IncrementalRegression,
+            detector: IndependentMovementDetector,
+            threshold_calc: AdaptiveThreshold
+    ):
+        # Настройки
         self._settings = settings
 
-        # self._regression = IncrementalRegression(
-        #     window_size=settings.regression_window_points
-        # )
-        #
-        # self._detector = IndependentMovementDetector(
-        #     window_minutes=settings.detection_window_minutes,
-        #     alert_threshold_percent=settings.alert_threshold_percent,
-        # )
-        # self._threshold_calc = AdaptiveThreshold(
-        #     min_threshold_percent=settings.alert_threshold_percent,
-        #     sigma_multiplier=settings.adaptive_threshold_sigma,
-        # )
-        #
+        # Объекты
+        self._regression = regression
+        self._detector = detector
+        self._threshold_calc = threshold_calc
+
+        # Переменные для расчета
         self._last_eth: float | None = None
         self._last_btc: float | None = None
         # self._prev_minute_eth: float | None = None
