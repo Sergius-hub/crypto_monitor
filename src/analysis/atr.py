@@ -1,7 +1,5 @@
-"""Адаптивный порог через инкрементальные моменты."""
 from collections import deque
 from dataclasses import dataclass
-
 
 @dataclass
 class ThresholdResult:
@@ -13,7 +11,8 @@ class ThresholdResult:
 
 
 class AdaptiveThreshold:
-    """μ + k·σ поверх deque, O(1) на добавление."""
+    """Адаптивный порог через инкрементальные моменты (фильтрация шума)
+    μ + k·σ поверх deque, O(1) на добавление."""
 
     def __init__(
         self,
@@ -22,6 +21,7 @@ class AdaptiveThreshold:
         history_size: int = 1000,
         min_samples: int = 30,
     ):
+        # Инициализация объекта
         self._min_threshold = min_threshold_percent
         self._k = sigma_multiplier
         self._min_samples = min_samples
@@ -40,15 +40,24 @@ class AdaptiveThreshold:
         self._sum_sq += val * val
 
     def calculate(self) -> ThresholdResult:
+        """Расчет результата фильтрующих значений."""
+        # Количество значений в очереди
         n = len(self._history)
         if n < self._min_samples:
+            # если количество значений меньше 30 возвращаем нулевой порог
             return ThresholdResult(
                 self._min_threshold, 0.0, 0.0, n, False
             )
+
+        # Среднее абсолютных собственных движений
         mean = self._sum / n
+        # Дисперсия (генеральная)
         var = max(self._sum_sq / n - mean * mean, 0.0)
+        # Т. к. в формуле дисперсии квадрат, вычисляем корень
         std = var ** 0.5
+        # Максимум между средним значением + дисперсией * мультипликатор и минимальным порогом в процентах 1.0 (требование ТЗ)
         threshold = max(self._min_threshold, mean + self._k * std)
+        # Возврат получившегося порога
         return ThresholdResult(threshold, mean, std, n, True)
 
     @property

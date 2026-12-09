@@ -31,6 +31,7 @@ class PriceMonitor:
         logger.info("# 4 Инициализируем атрибуты экземпляра объекта класса PriceMonitor")
         # Настройки
         self._settings = settings
+        # Поток
         self._stream = stream
 
         # Объекты
@@ -38,23 +39,17 @@ class PriceMonitor:
         self._detector = detector
         self._threshold_calc = threshold_calc
 
-        # Переменные для расчета
+        # Переменные для хранения цен, обновляются функцией 'self._on_price_update'
         self._last_eth: float | None = None
         self._last_btc: float | None = None
-        # self._prev_minute_eth: float | None = None
-        # self._prev_minute_btc: float | None = None
-        # self._last_regression_ts: float = 0.0
+
+        # Таймеры
+        self._prev_minute_eth: float | None = None
+        self._prev_minute_btc: float | None = None
+        self._last_regression_ts: float = 0.0
         # self._last_beta_update_ts: float = 0.0
         # self._last_alert_ts: float = 0.0
 
-
-        # 2 Инициализируем атрибут экземпляра объекта класса PriceMonitor - _stream,
-        # объектом типа BinancePriceStream, устанавливаем ф-ю обратного вызова в качестве обработчика ()
-        # self._stream = BinancePriceStream(
-        #     symbols=[settings.eth_symbol, settings.btc_symbol],
-        #     ws_url=settings.binance_ws_url,
-        #     on_price=self._on_price_update,
-        # )
 
         self._db: DatabaseManager | None = None
         # self._alert_repo: AlertRepository | None = None
@@ -90,44 +85,53 @@ class PriceMonitor:
 
 
     async def _on_price_update(self, update: PriceUpdate) -> None:
-        """Обновляем цену если update.symbol соответствует символу в settings,
-        пересчитываем результаты."""
+        """Обновляем цены, пересчитываем результаты."""
+
+        # Обновляем цены в соответствии с символом из настроек
         if update.symbol == self._settings.eth_symbol:
             self._last_eth = update.price
         elif update.symbol == self._settings.btc_symbol:
             self._last_btc = update.price
+        # Ждем только два символа сразу
         if self._last_eth is None or self._last_btc is None:
             return
 
-        # Читаем временную метку, записанную в stream
+        # Читаем временную метку, полученную вместе с символами (последнюю получившуюся)
         ts = update.timestamp.timestamp()
+        # Добавляем символы в детектор
         self._detector.add_snapshot(
             update.timestamp,
             self._last_eth,
             self._last_btc
         )
-        logger.info(f"Symbol: %s, price: %.2f, ts: %s, update.timestamp: %s", update.symbol.upper(), update.price, ts, update.timestamp)
+        #logger.info(f"Symbol: %s, price: %.2f, ts: %s, update.timestamp: %s", update.symbol.upper(), update.price, ts, update.timestamp)
         #
-        # # Минутный такт: лог-доходности → регрессия; наблюдение → адаптивный порог
-        # if ts - self._last_regression_ts >= _REGRESSION_TICK_SECONDS:
-        #     if (
-        #         self._prev_minute_eth is not None
-        #         and self._prev_minute_btc is not None
-        #     ):
-        #         r_eth = math.log(self._last_eth / self._prev_minute_eth)
-        #         r_btc = math.log(self._last_btc / self._prev_minute_btc)
-        #         self._regression.add(r_btc, r_eth)
-        #     self._prev_minute_eth = self._last_eth
-        #     self._prev_minute_btc = self._last_btc
-        #     self._last_regression_ts = ts
-        #
-        #     thr = self._threshold_calc.calculate()
-        #     self._detector.set_adaptive_threshold(thr.threshold)
-        #     obs = self._detector.check_movement(update.timestamp)
-        #     if obs is not None:
-        #         self._threshold_calc.add_observation(
-        #             obs.independent_change_percent
-        #         )
+        # Минутный такт: лог-доходности → регрессия; наблюдение → адаптивный порог
+        if ts - self._last_regression_ts >= self._settings.regression_tick_seconds:
+            if (
+                self._prev_minute_eth is not None
+                and self._prev_minute_btc is not None
+            ):
+                # Находим логарифмическое отношение текущей цены к ценам минутой назад
+                r_eth = math.log(self._last_eth / self._prev_minute_eth)
+                r_btc = math.log(self._last_btc / self._prev_minute_btc)
+                self._regression.add(r_btc, r_eth)
+
+            # Сохраняем цены до следующего расчета (минутная периодичность)
+            self._prev_minute_eth = self._last_eth
+            self._prev_minute_btc = self._last_btc
+            self._last_regression_ts = ts
+
+            # Расчет адаптивного порога
+            thr = self._threshold_calc.calculate()
+            # Устанавливаем процент адаптивного порога в детектор
+            self._detector.set_adaptive_threshold(thr.threshold)
+            # DetectionResult
+            obs = self._detector.check_movement(update.timestamp)
+            if obs is not None:
+                self._threshold_calc.add_observation(
+                    obs.independent_change_percent
+                )
         #
         # # Пересчёт β раз в час
         # if (

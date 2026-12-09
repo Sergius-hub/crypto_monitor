@@ -71,6 +71,7 @@ class IndependentMovementDetector:
         self._beta = beta
 
     def set_adaptive_threshold(self, threshold: float) -> None:
+        # Устанавливаем процент адаптивного порога в детектор, выбираем больше базового (1.0)
         self._adaptive_threshold = max(threshold, self._base_threshold)
 
     def add_snapshot(
@@ -79,7 +80,7 @@ class IndependentMovementDetector:
             eth_price: float,
             btc_price: float
     ) -> None:
-        """Добавляем цены в очередь и штамп времени"""
+        """Добавляем цены в очередь '_snapshots' и штамп времени в '_timestamps'"""
         if eth_price <= 0 or btc_price <= 0:
             logger.warning("Invalid price: eth=%s, btc=%s", eth_price, btc_price)
             return
@@ -101,16 +102,20 @@ class IndependentMovementDetector:
         return self._snapshots[idx - 1]
 
     def check_movement(
-        self, current_time: datetime, threshold_percent: float | None = None
+        self,
+        current_time: datetime,
+        threshold_percent: float | None = None
     ) -> DetectionResult | None:
+        """Проверяем движение, поднимаем Alert, возвращаем результат Детекции (DetectionResult)."""
         if len(self._snapshots) < 2:
             return None
-
+        # Определяем последний PriceSnapshot
         current = self._snapshots[-1]
+        # Начало 60-минутного окна
         window_start_ts = (
             current_time - timedelta(seconds=self._window_seconds)
         ).timestamp()
-
+        # Бинарный поиск PriceSnapshot до или после
         start = self._snapshot_at_or_before(window_start_ts)
         if start is None or start is current:
             start = self._snapshots[0]
@@ -118,6 +123,8 @@ class IndependentMovementDetector:
         if start.timestamp >= current.timestamp:
             return None
 
+        # Вычисляем разницу по Формуле собственного движения
+        # indep_log = ln(P_eth) − β·ln(P_btc)
         eth_log_change = current.eth_log - start.eth_log
         btc_log_change = current.btc_log - start.btc_log
         indep_log = eth_log_change - self._beta * btc_log_change
@@ -125,15 +132,19 @@ class IndependentMovementDetector:
         raw_eth = (math.exp(eth_log_change) - 1) * 100
         raw_btc = (math.exp(btc_log_change) - 1) * 100
         btc_contrib = (math.exp(self._beta * btc_log_change) - 1) * 100
+        # Вычисляем процент движения (избавляемся от логарифма)
         indep = (math.exp(indep_log) - 1) * 100
 
+        # Процент адаптивного порога или база 1.0
         threshold = (
             threshold_percent
             if threshold_percent is not None
             else self._adaptive_threshold
         )
+        # Поднимаем Alert если движение превышает процент
         is_alert = abs(indep) >= threshold
 
+        # Возврат результата детекции
         return DetectionResult(
             timestamp=current_time,
             eth_price=current.eth_price,

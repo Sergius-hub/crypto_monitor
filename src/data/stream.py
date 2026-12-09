@@ -86,6 +86,7 @@ class BinancePriceStream:
                     self.stop()
 
     async def _listen(self, url: str) -> None:
+        """Открывем websocket, читаем данные в json и парсим."""
         async with websockets.connect(
             url, ping_interval=20, ping_timeout=10, close_timeout=5
         ) as ws:
