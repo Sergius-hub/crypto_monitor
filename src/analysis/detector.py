@@ -64,7 +64,9 @@ class IndependentMovementDetector:
         self._base_threshold = alert_threshold_percent
         self._beta = 1.0
         self._adaptive_threshold = alert_threshold_percent
+        # Очередь таймштампов времени
         self._timestamps: deque[float] = deque(maxlen=max_points)
+        # Очередь снэпшотов
         self._snapshots: deque[PriceSnapshot] = deque(maxlen=max_points)
 
     def set_beta(self, beta: float) -> None:
@@ -94,6 +96,7 @@ class IndependentMovementDetector:
         self._timestamps.append(timestamp.timestamp())
 
     def _snapshot_at_or_before(self, target_ts: float) -> PriceSnapshot | None:
+        """Получить через бинарный поиск снапшот по времени target_ts (в deque нет индексов)."""
         if not self._timestamps:
             return None
         idx = bisect_right(self._timestamps, target_ts)
@@ -111,13 +114,14 @@ class IndependentMovementDetector:
             return None
         # Определяем последний PriceSnapshot
         current = self._snapshots[-1]
-        # Начало 60-минутного окна
+        # Начало 60-минутного окна (получить время = текущее - self._window_seconds)
         window_start_ts = (
             current_time - timedelta(seconds=self._window_seconds)
         ).timestamp()
-        # Бинарный поиск PriceSnapshot до или после
+        # Получить PriceSnapshot через Бинарный поиск (до или после)
         start = self._snapshot_at_or_before(window_start_ts)
         if start is None or start is current:
+            # Если снапшот не найден, присваиваем крайний слева из очереди
             start = self._snapshots[0]
 
         if start.timestamp >= current.timestamp:
@@ -161,6 +165,9 @@ class IndependentMovementDetector:
             direction="up" if indep > 0 else "down",
         )
 
+    def snapshot_view(self):
+        pass
+
     @property
     def beta(self) -> float:
         return self._beta
@@ -168,3 +175,11 @@ class IndependentMovementDetector:
     @property
     def buffer_size(self) -> int:
         return len(self._snapshots)
+
+    @property
+    def count_snap(self) -> int:
+        return len(self._snapshots)
+
+    @property
+    def count_ts( self ) -> int:
+        return len( self._timestamps )

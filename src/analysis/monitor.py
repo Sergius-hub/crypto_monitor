@@ -1,6 +1,7 @@
 """Оркестратор: регрессия, детекция, дедупликация, персистентность."""
 import logging
 import math
+from datetime import datetime
 
 from src.config import Settings
 from src.data.database import (
@@ -104,15 +105,20 @@ class PriceMonitor:
             self._last_eth,
             self._last_btc
         )
-        #logger.info(f"Symbol: %s, price: %.2f, ts: %s, update.timestamp: %s", update.symbol.upper(), update.price, ts, update.timestamp)
-        #
+
+
         # Минутный такт: лог-доходности → регрессия; наблюдение → адаптивный порог
         if ts - self._last_regression_ts >= self._settings.regression_tick_seconds:
+
+            # logger.info(f"Symbol: %s, price: %.2f, update.timestamp: %s",
+            #             update.symbol.upper(), update.price, update.timestamp)
+
+
             if (
                 self._prev_minute_eth is not None
                 and self._prev_minute_btc is not None
             ):
-                # Находим логарифмическое отношение текущей цены к ценам минутой назад
+                # Находим логарифмическое отношение текущей цены к ценам полученными на прошлом тике
                 r_eth = math.log(self._last_eth / self._prev_minute_eth)
                 r_btc = math.log(self._last_btc / self._prev_minute_btc)
                 self._regression.add(r_btc, r_eth)
@@ -132,6 +138,13 @@ class PriceMonitor:
                 self._threshold_calc.add_observation(
                     obs.independent_change_percent
                 )
+
+            logger.info( f"TS: {datetime.fromtimestamp( ts ).strftime( '%Y-%m-%d %H:%M:%S' )}, "
+                         f"last_eth: {self._last_eth:.2f}, last_btc: {self._last_btc:.2f}\n"
+                         f"Regression count: {self._regression.count}, Detector snap count: {self._detector.count_snap}, Detector ts count: {self._detector.count_ts}")
+
+
+
         #
         # # Пересчёт β раз в час
         # if (
