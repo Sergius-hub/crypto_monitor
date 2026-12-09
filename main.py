@@ -40,9 +40,16 @@ async def main() -> None:
         sigma_multiplier=settings.adaptive_threshold_sigma,
     )
 
-    logger.info("# 1 Создаем объект типа PriceMonitor")
-    # 1 Создаем объект типа PriceMonitor
-    monitor = PriceMonitor(settings, regression, detector, threshold_calc)
+    logger.info("# 1 Создаем поток")
+    # Создаем поток
+    stream = BinancePriceStream(
+        symbols=[settings.eth_symbol, settings.btc_symbol],
+        ws_url=settings.binance_ws_url,
+    )
+
+    logger.info("# 3 Создаем монитор")
+    # Создаем объект типа PriceMonitor
+    monitor = PriceMonitor(settings, stream, regression, detector, threshold_calc)
 
     # Возвращает текущий запущенный цикл событий (event loop), внутри async функции (async def main())
     loop = asyncio.get_running_loop()
@@ -52,6 +59,7 @@ async def main() -> None:
             loop.add_signal_handler( sig, monitor.stop )
         except NotImplementedError:
             pass
+
     logger.info("# 5 Цикл событий получен, регистрация сигналов 'SIGINT', 'SIGTERM' завершена.")
 
     try:

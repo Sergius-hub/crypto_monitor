@@ -23,12 +23,15 @@ class PriceMonitor:
     def __init__(
             self,
             settings: Settings,
+            stream: BinancePriceStream,
             regression: IncrementalRegression,
             detector: IndependentMovementDetector,
             threshold_calc: AdaptiveThreshold
     ):
+        logger.info("# 4 Инициализируем атрибуты экземпляра объекта класса PriceMonitor")
         # Настройки
         self._settings = settings
+        self._stream = stream
 
         # Объекты
         self._regression = regression
@@ -44,14 +47,14 @@ class PriceMonitor:
         # self._last_beta_update_ts: float = 0.0
         # self._last_alert_ts: float = 0.0
 
-        logger.info( "# 2 Инициализируем атрибут экземпляра объекта класса PriceMonitor - _stream, объектом типа BinancePriceStream" )
+
         # 2 Инициализируем атрибут экземпляра объекта класса PriceMonitor - _stream,
         # объектом типа BinancePriceStream, устанавливаем ф-ю обратного вызова в качестве обработчика ()
-        self._stream = BinancePriceStream(
-            symbols=[settings.eth_symbol, settings.btc_symbol],
-            ws_url=settings.binance_ws_url,
-            on_price=self._on_price_update,
-        )
+        # self._stream = BinancePriceStream(
+        #     symbols=[settings.eth_symbol, settings.btc_symbol],
+        #     ws_url=settings.binance_ws_url,
+        #     on_price=self._on_price_update,
+        # )
 
         self._db: DatabaseManager | None = None
         # self._alert_repo: AlertRepository | None = None
@@ -59,7 +62,7 @@ class PriceMonitor:
         # self._symbol_repo: SymbolRepository | None = None
         # self._eth_symbol_id: int | None = None
         # self._btc_symbol_id: int | None = None
-        logger.info( "# 4 Инициализация объектов завершена." )
+
 
     async def _setup_database(self) -> None:
         """Устанавливаем настройки базы данных."""
@@ -83,6 +86,8 @@ class PriceMonitor:
         # except Exception as exc:
         #     logger.warning("DB unavailable, continuing without: %s", exc)
         #     self._db = None
+
+
 
     async def _on_price_update(self, update: PriceUpdate) -> None:
         """Обновляем цену если update.symbol соответствует символу в settings,
@@ -188,6 +193,7 @@ class PriceMonitor:
     async def run(self) -> None:
 
         await self._setup_database()
+        self._stream.set_callback_on_price(self._on_price_update)
         try:
             logger.info( "# 7 Запускаем соединенние " )
             await self._stream.start()

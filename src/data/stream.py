@@ -28,7 +28,7 @@ class BinancePriceStream:
         ws_url: str,
         on_price: Callable[[PriceUpdate], Awaitable[None]] | None = None, # Callable[[P1, P2, ...], R] , где P1, P2, .... - позиционные параметры, R - тип возвращаемого значения
     ):
-        logger.info(f"# 3 Инициализация атрибутов экземпляра объекта класса BinancePriceStream")
+        logger.info(f"# 2 Инициализация атрибутов экземпляра объекта класса BinancePriceStream")
         # 3 Инициализация атрибутов экземпляра объекта класса BinancePriceStream
         self._symbols = [s.lower() for s in symbols]
         self._ws_url = ws_url.rstrip("/")
@@ -48,6 +48,9 @@ class BinancePriceStream:
             "params": [f"{s}@markPrice@1s" for s in self._symbols],
             "id": 1,
         }
+
+    def set_callback_on_price(self, on_price):
+        self._on_price = on_price
 
     def _unsubscribe_payload( self ) -> dict:
         """JSON-запрос подписки на стримы."""
