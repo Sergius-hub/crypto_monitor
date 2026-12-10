@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: crypto_monitor
+    ports:
+      - "5432:5432"          # проброс порта (опционально, для подключения с хоста)
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d crypto_monitor"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+#  app:
+#    build: .
+#    environment:
+#      # ВАЖНО: host = имя сервиса db, а не localhost
+#      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/crypto_monitor
+#      ENABLE_DATABASE: "true"
+#    depends_on:
+#      db:
+#        condition: service_healthy   # ждём, пока БД будет готова
+#    restart: unless-stopped
+
+volumes:
+  pgdata:

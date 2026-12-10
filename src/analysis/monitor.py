@@ -66,22 +66,22 @@ class PriceMonitor:
         if not self._settings.enable_database:
             return
         logger.info( "# 6 Подключаемся к базе данных" )
-        # try:
-        #     self._db = DatabaseManager(self._settings.database_url)
-        #     await self._db.connect()
-        #     self._symbol_repo = SymbolRepository(self._db)
-        #     self._alert_repo = AlertRepository(self._db)
-        #     self._beta_repo = BetaRepository(self._db)
-        #     self._eth_symbol_id = await self._symbol_repo.get_or_create(
-        #         self._settings.eth_symbol
-        #     )
-        #     self._btc_symbol_id = await self._symbol_repo.get_or_create(
-        #         self._settings.btc_symbol
-        #     )
-        #     logger.info("Database connected")
-        # except Exception as exc:
-        #     logger.warning("DB unavailable, continuing without: %s", exc)
-        #     self._db = None
+        try:
+            self._db = DatabaseManager(self._settings.database_url)
+            await self._db.connect()
+            self._symbol_repo = SymbolRepository(self._db)
+            self._alert_repo = AlertRepository(self._db)
+            self._beta_repo = BetaRepository(self._db)
+            self._eth_symbol_id = await self._symbol_repo.get_or_create(
+                self._settings.eth_symbol
+            )
+            self._btc_symbol_id = await self._symbol_repo.get_or_create(
+                self._settings.btc_symbol
+            )
+            logger.info("Database connected")
+        except Exception as exc:
+            logger.warning("DB unavailable, continuing without: %s", exc)
+            self._db = None
 
     async def _on_price_update(self, update: PriceUpdate) -> None:
         """Обновляем цены, пересчитываем результаты."""
@@ -103,9 +103,6 @@ class PriceMonitor:
             self._last_eth,
             self._last_btc
         )
-
-        # logger.info(f"Detector:\n{update.timestamp.astimezone().strftime('%Y-%m-%d %H:%M:%S')}\n"
-        #             f"{datetime.fromtimestamp(ts).strftime('%Y-%m-%d %H:%M:%S')}")
 
         # Минутный такт: лог-доходности → регрессия; наблюдение → адаптивный порог
         if ts - self._last_regression_ts >= self._settings.regression_tick_seconds:
