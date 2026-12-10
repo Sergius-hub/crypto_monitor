@@ -19,6 +19,7 @@ class DatabaseManager:
         self._database_url = database_url
 
     async def connect(self) -> None:
+        print(f"{self._database_url}")
         self._engine = create_async_engine(
             self._database_url, pool_pre_ping=True
         )
