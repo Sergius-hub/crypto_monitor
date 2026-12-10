@@ -48,16 +48,16 @@ class PriceMonitor:
         self._prev_minute_eth: float | None = None
         self._prev_minute_btc: float | None = None
         self._last_regression_ts: float = 0.0
-        # self._last_beta_update_ts: float = 0.0
-        # self._last_alert_ts: float = 0.0
+        self._last_beta_update_ts: float = 0.0
+        self._last_alert_ts: float = 0.0
 
-
+        # Данные
         self._db: DatabaseManager | None = None
-        # self._alert_repo: AlertRepository | None = None
-        # self._beta_repo: BetaRepository | None = None
-        # self._symbol_repo: SymbolRepository | None = None
-        # self._eth_symbol_id: int | None = None
-        # self._btc_symbol_id: int | None = None
+        self._alert_repo: AlertRepository | None = None
+        self._beta_repo: BetaRepository | None = None
+        self._symbol_repo: SymbolRepository | None = None
+        self._eth_symbol_id: int | None = None
+        self._btc_symbol_id: int | None = None
 
 
     async def _setup_database(self) -> None:
@@ -83,8 +83,6 @@ class PriceMonitor:
         #     logger.warning("DB unavailable, continuing without: %s", exc)
         #     self._db = None
 
-
-
     async def _on_price_update(self, update: PriceUpdate) -> None:
         """Обновляем цены, пересчитываем результаты."""
 
@@ -106,13 +104,11 @@ class PriceMonitor:
             self._last_btc
         )
 
+        # logger.info(f"Detector:\n{update.timestamp.astimezone().strftime('%Y-%m-%d %H:%M:%S')}\n"
+        #             f"{datetime.fromtimestamp(ts).strftime('%Y-%m-%d %H:%M:%S')}")
 
         # Минутный такт: лог-доходности → регрессия; наблюдение → адаптивный порог
         if ts - self._last_regression_ts >= self._settings.regression_tick_seconds:
-
-            # logger.info(f"Symbol: %s, price: %.2f, update.timestamp: %s",
-            #             update.symbol.upper(), update.price, update.timestamp)
-
 
             if (
                 self._prev_minute_eth is not None
@@ -138,74 +134,74 @@ class PriceMonitor:
                 self._threshold_calc.add_observation(
                     obs.independent_change_percent
                 )
+                print(f"DETECTOR: indep:{obs.independent_change_percent:.3f}%, "
+                      f"beta:{obs.beta_used}, threshold_used:{obs.threshold_used}, "
+                      f"alert:{obs.is_alert}, direction:{obs.direction}\n")
 
-            logger.info( f"TS: {datetime.fromtimestamp( ts ).strftime( '%Y-%m-%d %H:%M:%S' )}, "
-                         f"last_eth: {self._last_eth:.2f}, last_btc: {self._last_btc:.2f}\n"
-                         f"Regression count: {self._regression.count}, Detector snap count: {self._detector.count_snap}, Detector ts count: {self._detector.count_ts}")
-
-
+            logger.info( f"\nTS: {datetime.fromtimestamp( ts ).strftime( '%Y-%m-%d %H:%M:%S' )}, "
+                         f"last_eth: {self._last_eth:.2f}, last_btc: {self._last_btc:.2f}")
 
         #
-        # # Пересчёт β раз в час
-        # if (
-        #     ts - self._last_beta_update_ts
-        #     >= self._settings.beta_update_interval_seconds
-        # ):
-        #     fit = self._regression.fit(self._settings.min_samples_for_beta)
-        #     if fit.is_valid:
-        #         self._detector.set_beta(fit.beta)
-        #         logger.info(
-        #             "Beta updated: %.4f (R2=%.3f, n=%d)",
-        #             fit.beta, fit.r_squared, fit.n_samples,
-        #         )
-        #         await self._save_beta(fit)
-        #     self._last_beta_update_ts = ts
-        #
-        # # Детекция + дедупликация по cooldown
-        # result = self._detector.check_movement(update.timestamp)
-        # if result is None or not result.is_alert:
-        #     return
-        # if ts - self._last_alert_ts < self._settings.alert_cooldown_seconds:
-        #     return
-        # self._last_alert_ts = ts
-        # logger.warning(result.format_alert())
-        # await self._save_alert(result)
+        # Пересчёт β раз в час
+        if (
+            ts - self._last_beta_update_ts
+            >= self._settings.beta_update_interval_seconds
+        ):
+            fit = self._regression.fit(self._settings.min_samples_for_beta)
+            if fit.is_valid:
+                self._detector.set_beta(fit.beta)
+                logger.info(
+                    "Beta updated: %.4f (R2=%.3f, n=%d)",
+                    fit.beta, fit.r_squared, fit.n_samples,
+                )
+                await self._save_beta(fit)
+            self._last_beta_update_ts = ts
 
-    # async def _save_beta(self, fit: RegressionResult) -> None:
-    #     if not (
-    #         self._beta_repo
-    #         and self._eth_symbol_id
-    #         and self._btc_symbol_id
-    #     ):
-    #         return
-    #     try:
-    #         await self._beta_repo.save_estimate(
-    #             base_id=self._eth_symbol_id,
-    #             ref_id=self._btc_symbol_id,
-    #             beta=fit.beta,
-    #             alpha=fit.alpha,
-    #             r_squared=fit.r_squared,
-    #             n_samples=fit.n_samples,
-    #             window_days=self._settings.regression_window_days,
-    #         )
-    #     except Exception as exc:
-    #         logger.warning("Beta save failed: %s", exc)
-    #
-    # async def _save_alert(self, result: DetectionResult) -> None:
-    #     if not (self._alert_repo and self._eth_symbol_id):
-    #         return
-    #     try:
-    #         await self._alert_repo.save_alert(
-    #             symbol_id=self._eth_symbol_id,
-    #             independent_change=result.independent_change_percent,
-    #             raw_eth_change=result.raw_eth_change_percent,
-    #             raw_btc_change=result.raw_btc_change_percent,
-    #             beta_used=result.beta_used,
-    #             direction=result.direction,
-    #             threshold_used=result.threshold_used,
-    #         )
-    #     except Exception as exc:
-    #         logger.warning("Alert save failed: %s", exc)
+        # Детекция + дедупликация по cooldown
+        result = self._detector.check_movement(update.timestamp)
+        if result is None or not result.is_alert:
+            return
+        if ts - self._last_alert_ts < self._settings.alert_cooldown_seconds:
+            return
+        self._last_alert_ts = ts
+        logger.warning(result.format_alert())
+        await self._save_alert(result)
+
+    async def _save_beta(self, fit: RegressionResult) -> None:
+        if not (
+            self._beta_repo
+            and self._eth_symbol_id
+            and self._btc_symbol_id
+        ):
+            return
+        try:
+            await self._beta_repo.save_estimate(
+                base_id=self._eth_symbol_id,
+                ref_id=self._btc_symbol_id,
+                beta=fit.beta,
+                alpha=fit.alpha,
+                r_squared=fit.r_squared,
+                n_samples=fit.n_samples,
+                window_days=self._settings.regression_window_days,
+            )
+        except Exception as exc:
+            logger.warning("Beta save failed: %s", exc)
+
+    async def _save_alert(self, result: DetectionResult) -> None:
+        if not (self._alert_repo and self._eth_symbol_id):
+            return
+        try:
+            await self._alert_repo.save_alert(
+                symbol_id=self._eth_symbol_id,
+                independent_change=result.independent_change_percent,
+                raw_eth_change=result.raw_eth_change_percent,
+                raw_btc_change=result.raw_btc_change_percent,
+                beta_used=result.beta_used,
+                direction=result.direction,
+                threshold_used=result.threshold_used,
+            )
+        except Exception as exc:
+            logger.warning("Alert save failed: %s", exc)
 
     async def run(self) -> None:
 

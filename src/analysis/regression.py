@@ -78,7 +78,7 @@ class IncrementalRegression:
             # Устанавливает силу связи
             r_squared = cov ** 2 / (var_x * var_y)
 
-        logger.info(f"Beta: {beta:.2f}, R^2: {r_squared:.2f}")
+        # logger.info(f"Beta: {beta:.2f}, R^2: {r_squared:.2f}")
         # Возвращаем полученный результат
         return RegressionResult(alpha, beta, r_squared, n, True)
 

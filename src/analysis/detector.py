@@ -3,7 +3,8 @@ import math
 from bisect import bisect_right
 from collections import deque
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
 logger = logging.getLogger(__name__)
 
 @dataclass
@@ -47,7 +48,7 @@ class DetectionResult:
             f"(raw: {self.raw_btc_change_percent:+.2f}%)\n"
             f"  Beta used:         {self.beta_used:.4f}\n"
             f"  BTC contribution:  {self.btc_contribution_percent:+.2f}%\n"
-            f"{'=' * 60}\n"
+            f"{'=' * 60}"
         )
 
 
@@ -147,6 +148,8 @@ class IndependentMovementDetector:
         )
         # Поднимаем Alert если движение превышает процент
         is_alert = abs(indep) >= threshold
+
+        # print(f"DETECTOR: indep:{indep:.3f}%, thr: {threshold}, |indep| >= thr: {is_alert}\n")
 
         # Возврат результата детекции
         return DetectionResult(

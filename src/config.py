@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     regression_window_days: int = Field(default=7, ge=1, le=90)
     regression_tick_seconds: int = Field(default=60, ge=1, le=3600)
-    beta_update_interval_seconds: int = Field(default=3600, ge=60)
+    beta_update_interval_seconds: int = Field(default=3600, ge=10)
     min_samples_for_beta: int = Field(default=1000, ge=5)
 
     detection_window_minutes: int = Field(default=60, ge=1, le=1440)
