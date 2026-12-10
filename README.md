@@ -64,16 +64,14 @@
 
 ## 2. Структура
 
-    WebSocket (Binance)  →  PriceStream (async)
-                              ↓
-                          PriceMonitor
-                              ├── IncrementalRegression  (β, O(1))
-                              ├── IndependentMovementDetector (O(log n))
-                              ├── AdaptiveThreshold       (μ+2σ)
-                              └── DatabaseManager (async SQLAlchemy)
-                                    ├── PriceRepository
-                                    ├── BetaRepository
-                                    └── AlertRepository
+main->
+    Settings(BaseSettings)
+    IncrementalRegression
+    IndependentMovementDetector
+    AdaptiveThreshold
+    BinancePriceStream
+    monitor = PriceMonitor
+    monitor.run()    
 
 ## 3. Установка и запуск
 
@@ -85,6 +83,12 @@ python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 python -m main
+```
+
+### Docker compose очистка и запуск
+```bash
+docker system prune -af --volumes
+docker compose up -d
 ```
 
 ### Тесты
