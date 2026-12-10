@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: crypto_monitor
     ports:
-      - "5432:5432"          # проброс порта (опционально, для подключения с хоста)
+      - "5433:5432"          # проброс порта (опционально, для подключения с хоста)
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
