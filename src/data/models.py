@@ -71,4 +71,4 @@ class Alert(Base):
     raw_btc_change_percent: Mapped[float] = mapped_column(Float)
     beta_used: Mapped[float] = mapped_column(Float)
     direction: Mapped[str] = mapped_column(String(4))
-    threshold_used: Mapped[float] = mapped_column(Float)
+    threshold_used: Mapped[float] = mapped_column(Float, nullable=False)

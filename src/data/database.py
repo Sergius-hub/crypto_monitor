@@ -84,7 +84,7 @@ class AlertRepository:
     async def save_alert(
         self, symbol_id: int, independent_change: float,
         raw_eth_change: float, raw_btc_change: float,
-        beta_used: float, direction: str, thr_used: float
+        beta_used: float, direction: str, threshold_used: float
     ) -> None:
         async with self._db.session() as s:
             s.add(Alert(
@@ -94,5 +94,5 @@ class AlertRepository:
                 raw_btc_change_percent=raw_btc_change,
                 beta_used=beta_used,
                 direction=direction,
-                threshold_used=thr_used,
+                threshold_used=threshold_used,
             ))
