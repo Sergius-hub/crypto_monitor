@@ -132,10 +132,10 @@ class PriceMonitor:
                     obs.independent_change_percent
                 )
                 print(f"DETECTOR: indep:{obs.independent_change_percent:.3f}%, "
-                      f"beta:{obs.beta_used}, threshold_used:{obs.threshold_used}, "
+                      f"beta:{obs.beta_used:.2f}, threshold_used:{obs.threshold_used:.2f}, "
                       f"alert:{obs.is_alert}, direction:{obs.direction}\n")
 
-            logger.info( f"\nTS: {datetime.fromtimestamp( ts ).strftime( '%Y-%m-%d %H:%M:%S' )}, "
+            logger.info( f"TS: {datetime.fromtimestamp( ts ).strftime( '%Y-%m-%d %H:%M:%S' )}, "
                          f"last_eth: {self._last_eth:.2f}, last_btc: {self._last_btc:.2f}")
 
         #
