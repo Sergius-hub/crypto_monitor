@@ -152,6 +152,7 @@ class PriceMonitor:
                     fit.beta, fit.r_squared, fit.n_samples,
                 )
                 await self._save_beta(fit)
+
             self._last_beta_update_ts = ts
 
         # Детекция + дедупликация по cooldown

@@ -71,9 +71,13 @@ class BetaRepository:
     ) -> None:
         async with self._db.session() as s:
             s.add(BetaEstimate(
-                base_symbol_id=base_id, reference_symbol_id=ref_id,
-                beta=beta, alpha=alpha, r_squared=r_squared,
-                n_samples=n_samples, window_days=window_days,
+                base_symbol_id=base_id,
+                reference_symbol_id=ref_id,
+                beta=beta,
+                alpha=alpha,
+                r_squared=r_squared,
+                n_samples=n_samples,
+                window_days=window_days,
             ))
 
 
