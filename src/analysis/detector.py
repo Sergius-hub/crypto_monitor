@@ -168,9 +168,6 @@ class IndependentMovementDetector:
             direction="up" if indep > 0 else "down",
         )
 
-    def snapshot_view(self):
-        pass
-
     @property
     def beta(self) -> float:
         return self._beta

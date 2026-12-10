@@ -19,7 +19,6 @@ class DatabaseManager:
         self._database_url = database_url
 
     async def connect(self) -> None:
-        print(f"{self._database_url}")
         self._engine = create_async_engine(
             self._database_url, pool_pre_ping=True
         )
@@ -85,7 +84,7 @@ class AlertRepository:
     async def save_alert(
         self, symbol_id: int, independent_change: float,
         raw_eth_change: float, raw_btc_change: float,
-        beta_used: float, direction: str,
+        beta_used: float, direction: str, thr_used: float
     ) -> None:
         async with self._db.session() as s:
             s.add(Alert(
@@ -95,4 +94,5 @@ class AlertRepository:
                 raw_btc_change_percent=raw_btc_change,
                 beta_used=beta_used,
                 direction=direction,
+                threshold_used=thr_used,
             ))
